@@ -79,23 +79,23 @@ def remove_emojis(text: str) -> str:
     text = emoji_pattern.sub(r"", text)
     
     # Estratégia 2: Filtrar por categoria Unicode
-    # Remove caracteres que são símbolos mas preserva pontuação normal
+    # Preserva todos os caracteres ASCII imprimíveis (0x20–0x7E) — essenciais para LaTeX
+    # ($, ^, \, {, }, %, #, &, _ etc. são todos ASCII e não devem ser removidos).
+    # Remove apenas símbolos Unicode fora do ASCII que não sejam letras, números,
+    # pontuação, separadores, marcas ou símbolos matemáticos.
     allowed_chars = []
     for char in text:
+        cp = ord(char)
+        if cp <= 0x7E:  # ASCII imprimível + controles básicos: sempre preservar
+            allowed_chars.append(char)
+            continue
         cat = unicodedata.category(char)
-        # Categorias permitidas:
-        # L* = Letras, N* = Números, P* = Pontuação, Z* = Separadores
-        # M* = Marcas (acentos), C* = Controle
-        # Removemos: So (Symbol, other) e algumas outras
         if cat[0] in ('L', 'N', 'P', 'Z', 'M', 'C'):
             allowed_chars.append(char)
-        elif cat == 'Sm':  # Math symbols - manter alguns básicos
-            if ord(char) < 0x2200:  # símbolos matemáticos básicos
-                allowed_chars.append(char)
-        else:
-            # Remove So (símbolos diversos), Sk (símbolos modificadores), etc
-            pass
-    
+        elif cat == 'Sm':  # símbolos matemáticos Unicode
+            allowed_chars.append(char)
+        # Remove: So, Sk, Sc, etc. fora do ASCII
+
     return ''.join(allowed_chars)
 
 
