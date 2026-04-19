@@ -1,0 +1,85 @@
+{
+  "$defs": {
+    "AssuntoEntidade": {
+      "description": "Representa um assunto ou tópico de estudo.\nPode conter sub-tópicos (assuntos) aninhados.\nExemplo: Matemática pode ter sub-tópicos como Álgebra, Geometria, etc.",
+      "properties": {
+        "nome": {
+          "description": "Nome do tópico ou da disciplina",
+          "title": "Nome",
+          "type": "string"
+        },
+        "subtopicos": {
+          "default": [],
+          "description": "Lista de sub-tópicos (assuntos) aninhados",
+          "items": {
+            "$ref": "#/$defs/AssuntoEntidade"
+          },
+          "title": "Subtopicos",
+          "type": "array"
+        }
+      },
+      "required": [
+        "nome"
+      ],
+      "title": "AssuntoEntidade",
+      "type": "object"
+    },
+    "ConhecimentoModelo": {
+      "description": "Representa um conhecimento específico exigido em um edital.\nPode incluir uma lista de disciplinas/assuntos relacionados.\nExemplo: Conhecimento em Programação pode incluir disciplinas como Algoritmos, Estruturas de Dados, etc.",
+      "properties": {
+        "nome": {
+          "description": "Nome do conhecimento",
+          "title": "Nome",
+          "type": "string"
+        },
+        "descricao": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Descrição do conhecimento",
+          "title": "Descricao"
+        },
+        "nivel": {
+          "description": "Nível de proficiência exigido (ex: básico, intermediário, avançado)",
+          "title": "Nivel",
+          "type": "string"
+        },
+        "disciplinas": {
+          "description": "Lista de disciplinas/assuntos relacionados ao conhecimento",
+          "items": {
+            "$ref": "#/$defs/AssuntoEntidade"
+          },
+          "title": "Disciplinas",
+          "type": "array"
+        }
+      },
+      "required": [
+        "nome",
+        "nivel",
+        "disciplinas"
+      ],
+      "title": "ConhecimentoModelo",
+      "type": "object"
+    }
+  },
+  "description": "Representa uma lista de conhecimentos exigidos em um edital.\nRepresenta o ou o conjunto de conhecimentos gerais exigidos para todos os cargos, ou o conjunto de conhecimentos exigidos para um cargo específico.",
+  "properties": {
+    "conhecimentos": {
+      "default": [],
+      "description": "Lista de conhecimentos exigidos, conforme instruções submetidas ao modelo de linguagem",
+      "items": {
+        "$ref": "#/$defs/ConhecimentoModelo"
+      },
+      "title": "Conhecimentos",
+      "type": "array"
+    }
+  },
+  "title": "ConjuntoConhecimentos",
+  "type": "object"
+}

@@ -1,0 +1,19 @@
+
+services:
+  latex-renderer:
+    build: .
+    container_name: latex-renderer
+    ports:
+      - "5000:5000"
+    restart: always
+    deploy:
+      resources:
+        limits:
+          memory: 8G
+        reservations:
+          memory: 4G
+    networks:
+      - latex-network
+
+networks:
+  latex-network:

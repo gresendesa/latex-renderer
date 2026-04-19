@@ -1,0 +1,396 @@
+{
+  "$defs": {
+    "AssuntoEntidade": {
+      "description": "Representa um assunto ou tópico de estudo.\nPode conter sub-tópicos (assuntos) aninhados.\nExemplo: Matemática pode ter sub-tópicos como Álgebra, Geometria, etc.",
+      "properties": {
+        "nome": {
+          "description": "Nome do tópico ou da disciplina",
+          "title": "Nome",
+          "type": "string"
+        },
+        "subtopicos": {
+          "default": [],
+          "description": "Lista de sub-tópicos (assuntos) aninhados",
+          "items": {
+            "$ref": "#/$defs/AssuntoEntidade"
+          },
+          "title": "Subtopicos",
+          "type": "array"
+        }
+      },
+      "required": [
+        "nome"
+      ],
+      "title": "AssuntoEntidade",
+      "type": "object"
+    },
+    "CargoModelo": {
+      "description": "Representa um cargo disponível em um edital.\nPode incluir uma lista de conhecimentos exigidos especificamente para o cargo.\nExemplo: Cargo de Desenvolvedor pode exigir conhecimentos em Programação, Banco de Dados, etc.",
+      "properties": {
+        "nome": {
+          "description": "Nome do cargo",
+          "title": "Nome",
+          "type": "string"
+        },
+        "descricao": {
+          "description": "Descrição do cargo",
+          "title": "Descricao",
+          "type": "string"
+        },
+        "nivel": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Nível do cargo (ex: fundamental, médio, superior)",
+          "title": "Nivel"
+        },
+        "salario": {
+          "description": "Salário do cargo",
+          "title": "Salario",
+          "type": "number"
+        },
+        "cidades_disponiveis": {
+          "anyOf": [
+            {
+              "items": {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "type": "array"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": [],
+          "description": "Lista de cidades onde o cargo está disponível no formato (cidade, UF). Exemplo: [('São Paulo', 'SP'), ('Rio de Janeiro', 'RJ'), ('Brasília', 'DF')]",
+          "title": "Cidades Disponiveis"
+        },
+        "data_prova": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Data da aplicação da prova para o cargo no formato YYYY-MM-DD",
+          "title": "Data Prova"
+        },
+        "valor_inscricao": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Valor da taxa de inscrição para o cargo",
+          "title": "Valor Inscricao"
+        },
+        "conhecimentos": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/ConhecimentoModelo"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": [],
+          "description": "Lista de conhecimentos exigidos especificamente para o cargo, isto é, não inclui conhecimentos gerais exigidos para todos os cargos",
+          "title": "Conhecimentos"
+        }
+      },
+      "required": [
+        "nome",
+        "descricao",
+        "nivel",
+        "salario",
+        "data_prova",
+        "valor_inscricao"
+      ],
+      "title": "CargoModelo",
+      "type": "object"
+    },
+    "ConhecimentoModelo": {
+      "description": "Representa um conhecimento específico exigido em um edital.\nPode incluir uma lista de disciplinas/assuntos relacionados.\nExemplo: Conhecimento em Programação pode incluir disciplinas como Algoritmos, Estruturas de Dados, etc.",
+      "properties": {
+        "nome": {
+          "description": "Nome do conhecimento",
+          "title": "Nome",
+          "type": "string"
+        },
+        "descricao": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Descrição do conhecimento",
+          "title": "Descricao"
+        },
+        "nivel": {
+          "description": "Nível de proficiência exigido (ex: básico, intermediário, avançado)",
+          "title": "Nivel",
+          "type": "string"
+        },
+        "disciplinas": {
+          "description": "Lista de disciplinas/assuntos relacionados ao conhecimento",
+          "items": {
+            "$ref": "#/$defs/AssuntoEntidade"
+          },
+          "title": "Disciplinas",
+          "type": "array"
+        }
+      },
+      "required": [
+        "nome",
+        "nivel",
+        "disciplinas"
+      ],
+      "title": "ConhecimentoModelo",
+      "type": "object"
+    },
+    "EtapaModelo": {
+      "description": "Representa uma etapa de um concurso público.\nPode incluir informações sobre a etapa, como tipo, data e descrição.\nExemplo: Etapa de Prova Objetiva, com data de aplicação e descrição do conteúdo.",
+      "properties": {
+        "tipo": {
+          "description": "Tipo da etapa (ex: prova objetiva, prova discursiva, entrevista, programa de formação, etc.)",
+          "title": "Tipo",
+          "type": "string"
+        },
+        "area_conhecimento": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Área de conhecimento relacionada à etapa, se aplicável. Exemplo: conhecimentos básicos, conhecimentos específicos, etc.",
+          "title": "Area Conhecimento"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Data da etapa no formato YYYY-MM-DD",
+          "title": "Data"
+        },
+        "descricao": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Descrição da etapa",
+          "title": "Descricao"
+        },
+        "numero_itens": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Número de itens ou questões da etapa, se aplicável. Exemplo: número de questões da prova objetiva",
+          "title": "Numero Itens"
+        },
+        "carater": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Caráter da etapa (ex: eliminatória, classificatória, etc.)",
+          "title": "Carater"
+        }
+      },
+      "required": [
+        "tipo",
+        "data"
+      ],
+      "title": "EtapaModelo",
+      "type": "object"
+    }
+  },
+  "description": "Representa um edital de concurso público.\nInclui informações sobre o edital, como nome, descrição, datas e os conhecimentos e cargos disponíveis.\nExemplo: Edital de concurso para o cargo de Analista de Sistemas, com conhecimentos exigidos em Programação, Banco de Dados, etc.",
+  "properties": {
+    "nome": {
+      "description": "Nome do edital",
+      "title": "Nome",
+      "type": "string"
+    },
+    "descricao": {
+      "description": "Descrição do edital",
+      "title": "Descricao",
+      "type": "string"
+    },
+    "data_publicacao": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Data de publicação do edital no formato YYYY-MM-DD",
+      "title": "Data Publicacao"
+    },
+    "data_fechamento": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Data de fechamento do edital no formato YYYY-MM-DD",
+      "title": "Data Fechamento"
+    },
+    "banca_organizadora": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Nome da banca organizadora do concurso",
+      "title": "Banca Organizadora"
+    },
+    "instituicao_recrutadora": {
+      "description": "Nome da instituição recrutadora do concurso, isto é, a instuição que está contratando os candidatos aprovados no concurso",
+      "title": "Instituicao Recrutadora",
+      "type": "string"
+    },
+    "data_limite_inscricao": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Data limite para inscrição no concurso no formato YYYY-MM-DD",
+      "title": "Data Limite Inscricao"
+    },
+    "data_limite_pagamento": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Data limite para pagamento da taxa de inscrição no formato YYYY-MM-DD",
+      "title": "Data Limite Pagamento"
+    },
+    "conhecimentos_basicos": {
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "#/$defs/ConhecimentoModelo"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": [],
+      "description": "Lista de conhecimentos básicos exigidos no edital para todos os cargos, isto é, não inclui conhecimentos específicos de cada cargo",
+      "title": "Conhecimentos Basicos"
+    },
+    "cargos": {
+      "description": "Lista de cargos disponíveis no edital",
+      "items": {
+        "$ref": "#/$defs/CargoModelo"
+      },
+      "title": "Cargos",
+      "type": "array"
+    },
+    "etapas": {
+      "default": [],
+      "description": "Lista de etapas do concurso, como provas objetivas, discursivas, entrevistas, etc.",
+      "items": {
+        "$ref": "#/$defs/EtapaModelo"
+      },
+      "title": "Etapas",
+      "type": "array"
+    },
+    "site_oficial": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "URL do site oficial do concurso, onde os candidatos podem encontrar mais informações e realizar inscrições",
+      "title": "Site Oficial"
+    }
+  },
+  "required": [
+    "nome",
+    "descricao",
+    "data_publicacao",
+    "data_fechamento",
+    "banca_organizadora",
+    "instituicao_recrutadora",
+    "data_limite_inscricao",
+    "data_limite_pagamento",
+    "cargos"
+  ],
+  "title": "EditalModelo",
+  "type": "object"
+}

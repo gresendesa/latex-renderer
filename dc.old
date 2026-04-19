@@ -1,0 +1,62 @@
+
+services:
+  # Nome do nosso serviço
+  pdf-extractor-api:
+    # Constrói a imagem a partir do Dockerfile no diretório atual ('.')
+    build: .
+    # Nome que daremos ao container para fácil identificação
+    container_name: pdf_api_container
+    # Mapeia a porta 8080 da sua VPS para a porta 5000 do container
+    # Você pode acessar a API em: http://IP_DA_SUA_VPS:8080
+    # Altere 8080 para qualquer porta que desejar e que esteja livre.
+    #ports:
+    #  - "8187:5000"
+    # Política de reinicialização: sempre reinicia o container se ele parar.
+    # Essencial para produção (ex: se a VPS for reiniciada).
+    restart: always
+    # ALTERADO: Adiciona esta seção para carregar as variáveis do .env
+    env_file:
+      - .env
+    networks:
+      - app_edital
+
+    # --- BLOCO NOVO E ESSENCIAL ---
+    deploy:
+      resources:
+        limits:
+          memory: 8G  # Limite rígido: o container será morto se tentar usar mais que 8GB.
+        reservations:
+          memory: 4G  # Reserva garantida: o Docker garante que o container terá pelo menos 4GB.
+    depends_on:
+      redis: # <-- Modificado
+        condition: service_healthy
+
+  # NOVO SERVIÇO: REDIS
+  redis:
+    image: "redis:alpine" # Imagem oficial e leve do Redis
+    container_name: redis_edital
+    restart: always
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    #ports:
+      # A porta 6379 fica exposta apenas para a rede interna do Docker, não para o mundo
+      #- "6379:6379"
+    # NOVO: Garante que os dados do Redis sejam salvos em disco na sua VPS
+    volumes:
+      - redis_edital_data:/data
+    networks:
+      - app_edital
+    labels:
+      - "kopia.stop-during-backup=false"
+
+# NOVO: Define um volume persistente para os dados do Redis
+volumes:
+  redis_edital_data:
+    external: true
+
+networks:
+  app_edital:
+    external: true
